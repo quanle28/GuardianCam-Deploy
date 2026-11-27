@@ -1,0 +1,1 @@
+"""Local GuardianCam Home prototype."""

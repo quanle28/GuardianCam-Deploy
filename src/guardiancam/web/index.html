@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <title>GuardianCam Home</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+    <script src="/assets/video-overlay.js" defer></script>
+    <script src="/assets/alert-sound.js" defer></script>
+    <script src="/assets/app.js?v=mp4-upload" defer></script>
+</head>
+<body>
+    <main id="signin" class="signin">
+        <section class="panel login-card" aria-labelledby="login-title">
+            <span class="shield"><svg class="icon" aria-hidden="true">
+                    <use href="/assets/icons.svg#shield"></use>
+                </svg></span>
+            <h1 id="login-title">GuardianCam Home</h1>
+            <form id="login-form" method="post">
+                <label>Tài khoản
+                    <select id="username" name="username"
+                        autocomplete="username">
+                        <option value="owner">Chủ hộ</option>
+                        <option value="caregiver">Trần Đức Mạnh · Thành viên
+                        </option>
+                    </select>
+                </label>
+                <label>Mật khẩu
+                    <input id="password" name="password" type="password"
+                        maxlength="256" autocomplete="current-password"
+                        required>
+                </label>
+                <button type="submit" class="primary">Đăng nhập</button>
+                <p id="login-error" class="error" role="alert"></p>
+            </form>
+        </section>
+    </main>
+    <div id="dashboard" class="shell" hidden>
+        <aside class="sidebar">
+            <div class="wordmark">
+                <span class="shield"><svg class="icon" aria-hidden="true">
+                        <use href="/assets/icons.svg#shield"></use>
+                    </svg></span>
+                <span><strong>GuardianCam</strong><small>Home</small></span>
+            </div>
+            <nav id="navigation" class="navigation"
+                aria-label="Điều hướng GuardianCam">
+                <button type="button" data-page="monitor"
+                    aria-controls="monitor-view" aria-current="page">
+                    <svg class="icon" aria-hidden="true">
+                        <use href="/assets/icons.svg#video"></use>
+                    </svg> Giám sát
+                </button>
+                <button type="button" data-page="history"
+                    aria-controls="history-view">
+                    <svg class="icon" aria-hidden="true">
+                        <use href="/assets/icons.svg#bell"></use>
+                    </svg> Lịch sử cảnh báo
+                </button>
+                <button id="settings-tab" type="button" data-page="settings"
+                    aria-controls="settings-view" hidden>
+                    <svg class="icon" aria-hidden="true">
+                        <use href="/assets/icons.svg#settings"></use>
+                    </svg> Cài đặt camera
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <p class="local-status"><svg class="icon" aria-hidden="true">
+                        <use href="/assets/icons.svg#lock"></use>
+                    </svg> Xử lý tại nhà</p>
+                <button id="logout" class="account" type="button">
+                    <span id="avatar" class="avatar" aria-hidden="true"></span>
+                    <span><strong id="account-name"></strong><small>Đăng
+                            xuất</small></span>
+                    <svg class="icon" aria-hidden="true">
+                        <use href="/assets/icons.svg#logout"></use>
+                    </svg>
+                </button>
+            </div>
+        </aside>
+        <main class="main-content">
+            <header class="page-heading">
+                <h1 id="dashboard-title">Giám sát camera</h1>
+                <div class="header-actions">
+                    <!-- <span class="demo-label"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#video"></use></svg> Mô phỏng MP4</span> -->
+                    <button id="sound-toggle" type="button" aria-pressed="false"
+                        hidden>
+                        <svg class="icon" aria-hidden="true">
+                            <use id="sound-icon"
+                                href="/assets/icons.svg#volume-off"></use>
+                        </svg> Âm báo
+                    </button>
+                </div>
+            </header>
+            <p id="notice" class="error" role="status" hidden></p>
+            <div id="alert-popups" class="alert-popups"
+                aria-label="Cảnh báo mới"></div>
+            <section id="monitor-view" data-view="monitor"
+                aria-labelledby="dashboard-title">
+                <div id="camera-grid" class="camera-grid"></div>
+            </section>
+            <section id="history-view" data-view="history"
+                aria-labelledby="dashboard-title" hidden>
+                <div class="panel history-panel">
+                    <div class="history-actions">
+                        <label class="filter">Trạng thái
+                            <select id="filter">
+                                <option value="all">Tất cả</option>
+                                <option value="pending">Chờ tiếp nhận</option>
+                                <option value="acknowledged">Đang kiểm tra
+                                </option>
+                                <option value="closed">Đã xử lý</option>
+                            </select>
+                        </label>
+                    </div>
+                    <table id="history-table" class="history-table"
+                        aria-label="Lịch sử cảnh báo" hidden>
+                        <thead>
+                            <tr>
+                                <th scope="col">Cảnh báo</th>
+                                <th scope="col">Camera</th>
+                                <th scope="col">Thời điểm</th>
+                                <th scope="col">Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="event-list"></tbody>
+                    </table>
+                    <p id="empty-list" class="muted empty">Đang tải cảnh báo…
+                    </p>
+                </div>
+            </section>
+            <section id="settings-view" data-view="settings"
+                aria-labelledby="dashboard-title" hidden>
+                <p id="feeds-status" class="form-status" role="status"></p>
+                <div id="config-grid" class="camera-grid"></div>
+                <details id="analysis-settings" class="panel analysis-settings">
+                    <summary>Phân tích video MP4</summary>
+                    <div class="analysis-content">
+                        <div id="analysis-tabs" class="analysis-tabs"
+                            role="tablist" aria-label="Chức năng phát hiện">
+                            <button id="fall-analysis-tab" type="button"
+                                role="tab" data-mode="fall"
+                                aria-controls="fall-analysis-panel"
+                                aria-selected="true">Té ngã</button>
+                            <button id="intrusion-analysis-tab" type="button"
+                                role="tab" data-mode="intrusion"
+                                aria-controls="intrusion-analysis-panel"
+                                aria-selected="false" tabindex="-1">Người
+                                lạ</button>
+                        </div>
+                        <p id="camera-context" class="muted"></p>
+                        <div id="fall-analysis-panel" role="tabpanel"
+                            aria-labelledby="fall-analysis-tab">
+                            <form id="video-form">
+                                <fieldset id="video-fields" disabled>
+                                    <label for="video-file">Tệp video
+                                        MP4</label>
+                                    <div class="file-picker">
+                                        <span class="file-picker-label"
+                                            aria-hidden="true">Chọn tệp</span>
+                                        <span id="video-file-name"
+                                            class="file-name"
+                                            aria-hidden="true">Chưa chọn
+                                            tệp</span>
+                                        <input id="video-file" type="file"
+                                            accept=".mp4,video/mp4"
+                                            aria-describedby="video-file-help"
+                                            required>
+                                    </div>
+                                    <p id="video-file-help" class="form-help">
+                                    </p>
+                                    <label for="recorded-at">Thời điểm bắt đầu
+                                        quay</label>
+                                    <input id="recorded-at"
+                                        type="datetime-local"
+                                        aria-describedby="recorded-at-help">
+                                    <p id="recorded-at-help" class="form-help">
+                                    </p>
+                                    <div class="actions"><button type="submit"
+                                            class="primary">Phát và phân
+                                            tích</button></div>
+                                </fieldset>
+                                <p id="video-status" class="form-status"
+                                    role="status"></p>
+                            </form>
+                        </div>
+                        <div id="intrusion-analysis-panel" role="tabpanel"
+                            aria-labelledby="intrusion-analysis-tab" hidden>
+                            <p class="form-help">Đặt ít nhất một ảnh JPG, JPEG
+                                hoặc PNG có đúng một khuôn mặt rõ vào thư mục
+                                <code>data/enrolled</code> trên máy chạy
+                                GuardianCam.</p>
+                        </div>
+                        <section id="playback-panel" class="playback-panel"
+                            aria-labelledby="playback-heading" hidden>
+                            <header class="section-heading">
+                                <div>
+                                    <h2 id="playback-heading">Video quay sẵn
+                                    </h2>
+                                    <p id="playing-file" class="muted"></p>
+                                </div>
+                                <span id="player-state" class="pill">Đang chuẩn
+                                    bị</span>
+                            </header>
+                            <div class="playback-layout">
+                                <div>
+                                    <div class="video-surface">
+                                        <video id="video-player"
+                                            aria-label="Trình phát video phân tích"
+                                            preload="metadata" muted
+                                            playsinline></video>
+                                        <canvas id="video-overlay"
+                                            aria-hidden="true"></canvas>
+                                    </div>
+                                    <p id="player-message" class="form-status"
+                                        role="status"></p>
+                                </div>
+                                <section class="playback-alerts"
+                                    aria-labelledby="video-alert-heading">
+                                    <h3 id="video-alert-heading">Cảnh báo trong
+                                        video</h3>
+                                    <p id="video-alert-status"
+                                        class="form-status" role="status"></p>
+                                    <ul id="video-alert-list"></ul>
+                                    <button id="open-video-event" type="button"
+                                        hidden>Xem cảnh báo mới nhất</button>
+                                </section>
+                            </div>
+                        </section>
+                    </div>
+                </details>
+            </section>
+        </main>
+    </div>
+    <dialog id="dialog" aria-labelledby="dialog-title">
+        <header class="section-heading">
+            <h2 id="dialog-title"></h2>
+            <button id="close-dialog" type="button" class="icon-button"
+                aria-label="Đóng">
+                <svg class="icon" aria-hidden="true">
+                    <use href="/assets/icons.svg#close"></use>
+                </svg>
+            </button>
+        </header>
+        <div id="dialog-content"></div>
+    </dialog>
+    <template id="camera-template">
+        <article class="panel camera-card">
+            <header class="camera-heading">
+                <span class="camera-icon"><svg class="icon" aria-hidden="true">
+                        <use></use>
+                    </svg></span>
+                <div class="camera-info">
+                    <h2 data-camera-name></h2>
+                    <p data-camera-zone></p>
+                </div>
+                <span class="pill" data-detection></span>
+            </header>
+            <figure class="camera-screen">
+                <video muted loop playsinline preload="metadata" hidden></video>
+                <canvas class="video-overlay" aria-hidden="true"></canvas>
+                <div class="camera-placeholder" role="status">
+                    <svg class="icon" aria-hidden="true">
+                        <use href="/assets/icons.svg#video"></use>
+                    </svg>
+                    <span data-video-status>Đang tải camera…</span>
+                </div>
+                <span class="feed-label" hidden><span class="dot"
+                        aria-hidden="true"></span> Trực tiếp mô phỏng</span>
+                <time class="camera-clock" aria-hidden="true" hidden></time>
+                <div class="camera-feedback" role="status">
+                    <span data-capture-status hidden>Đã chụp ảnh mẫu</span>
+                    <span data-record-status hidden>Đang quay mô phỏng</span>
+                    <span data-talk-status hidden>Đang đàm thoại mô phỏng</span>
+                </div>
+            </figure>
+            <p class="monitor-status form-status" data-monitor-status
+                role="status" hidden></p>
+            <footer class="camera-tools" role="group">
+                <button type="button" data-control="capture"><svg class="icon"
+                        aria-hidden="true">
+                        <use href="/assets/icons.svg#camera"></use>
+                    </svg>Chụp ảnh</button>
+                <button type="button" data-control="record"
+                    aria-pressed="false"><svg class="icon" aria-hidden="true">
+                        <use href="/assets/icons.svg#video"></use>
+                    </svg>Quay video</button>
+                <button type="button" data-control="replay"><svg class="icon"
+                        aria-hidden="true">
+                        <use href="/assets/icons.svg#replay"></use>
+                    </svg>Phát lại</button>
+                <button type="button" data-control="talk"
+                    aria-pressed="false"><svg class="icon" aria-hidden="true">
+                        <use href="/assets/icons.svg#mic"></use>
+                    </svg>Đàm thoại</button>
+                <button type="button" data-control="settings"><svg class="icon"
+                        aria-hidden="true">
+                        <use href="/assets/icons.svg#settings"></use>
+                    </svg>Cài đặt</button>
+            </footer>
+        </article>
+    </template>
+    <template id="config-template">
+        <section class="panel config-panel">
+            <header class="section-heading">
+                <h2 data-camera-name></h2>
+                <span class="pill" data-detection></span>
+            </header>
+            <form>
+                <fieldset disabled>
+                    <label>Tên camera<input name="name" maxlength="70"
+                            required></label>
+                    <label>Khu vực<input name="zone_name" maxlength="70"
+                            required></label>
+                    <div class="field-grid" data-hours>
+                        <label>Bắt đầu giám sát<input name="guard_start"
+                                type="time" required></label>
+                        <label>Kết thúc giám sát<input name="guard_end"
+                                type="time" required></label>
+                    </div>
+                    <label class="file-field">Video MP4
+                        <span class="file-picker">
+                            <span class="file-picker-label"
+                                aria-hidden="true">Chọn tệp</span>
+                            <span class="file-name" aria-hidden="true">Chưa chọn
+                                tệp</span>
+                            <input name="video" type="file"
+                                accept=".mp4,video/mp4">
+                        </span>
+                    </label>
+                    <div class="actions"><button type="submit"
+                            class="primary">Lưu camera</button></div>
+                </fieldset>
+                <p class="form-status" role="status"></p>
+            </form>
+        </section>
+    </template>
+    <template id="popup-template">
+        <article class="alert-popup">
+            <span class="popup-icon"><svg class="icon" aria-hidden="true">
+                    <use></use>
+                </svg></span>
+            <button type="button" class="popup-details">
+                <span class="popup-heading"><strong data-title></strong><span
+                        class="popup-priority"></span></span>
+                <span class="popup-meta"><span data-context></span><span
+                        class="popup-link">Xem chi tiết</span></span>
+            </button>
+            <button type="button" class="icon-button popup-dismiss">
+                <svg class="icon" aria-hidden="true">
+                    <use href="/assets/icons.svg#close"></use>
+                </svg>
+            </button>
+            <span class="sr-only" role="alert"></span>
+        </article>
+    </template>
+</body>
+</html>

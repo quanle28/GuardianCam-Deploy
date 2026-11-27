@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+
+# Private/runtime data
+data/enrolled/
+data/guardiancam-monitor-*/
+data/guardiancam.sqlite-videos/
+data/yolo-config/
+data/*.sqlite
+data/*.sqlite3
+data/*.sqlite-wal
+data/*.sqlite-shm
+
+# Large files
+*.zip
+*.mp4
+
+# Local configurations
+.vscode/
+.idea/
