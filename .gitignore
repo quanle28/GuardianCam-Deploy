@@ -6,7 +6,6 @@ venv/
 .env.*
 
 # Private/runtime data
-data/enrolled/
 data/guardiancam-monitor-*/
 data/guardiancam.sqlite-videos/
 data/yolo-config/
